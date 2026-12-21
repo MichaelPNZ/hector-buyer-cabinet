@@ -1,0 +1,341 @@
+const C = {
+  paper: '#F2EFE7',
+  paper2: '#E9E5DA',
+  surface: '#FBFAF7',
+  white: '#FFFFFF',
+  ink: '#18241F',
+  soft: '#3B4A43',
+  muted: '#68766F',
+  faint: '#8C9891',
+  line: '#DBDFD6',
+  lineStrong: '#C5CDC2',
+  forest: '#123F32',
+  forest2: '#1B4B3B',
+  lime: '#D8F06A',
+  moss: '#E2EFE7',
+  mossInk: '#175A40',
+  amberBg: '#FBEDCC',
+  amberInk: '#7A5300',
+  amberLine: '#E3C17A',
+  onDark: '#F7F5EC',
+  onDarkSoft: '#C9D8D0',
+  onDarkMute: '#9EB6AA',
+};
+
+function fmtNum(n) {
+  return new Intl.NumberFormat('ru-RU').format(n);
+}
+function money(kop) {
+  if (kop == null) return '—';
+  const rub = kop / 100;
+  const hasFrac = Math.round(rub) !== rub;
+  return new Intl.NumberFormat('ru-RU', { minimumFractionDigits: hasFrac ? 2 : 0, maximumFractionDigits: 2 }).format(rub) + ' ₽';
+}
+
+function Logo({ compact }) {
+  if (compact) {
+    return (
+      <Frame name="Логотип" flex="row" gap={10} items="center">
+        <Frame w={32} h={32} rounded={9} bg={C.forest} flex="row" items="center" justify="center">
+          <Text font="Onest" size={18} weight={700} color={C.onDark}>Г</Text>
+        </Frame>
+        <Text font="Onest" size={18} weight={700} color={C.ink} letterSpacing={-0.3}>Гектор</Text>
+      </Frame>
+    );
+  }
+  return (
+    <Frame name="Логотип" flex="row" gap={12} items="center">
+      <Frame w={40} h={40} rounded={12} bg={C.forest} flex="row" items="center" justify="center">
+        <Text font="Onest" size={23} weight={700} color={C.onDark}>Г</Text>
+      </Frame>
+      <Frame flex="col" gap={0}>
+        <Text font="Onest" size={21} weight={700} color={C.ink} letterSpacing={-0.3}>Гектор</Text>
+        <Text font="Onest" size={12} weight={500} color={C.muted}>кабинет покупателя</Text>
+      </Frame>
+    </Frame>
+  );
+}
+
+function Header() {
+  return (
+    <Frame name="Шапка" w="fill" h={88} px={120} flex="row" items="center" justify="between" stroke={C.line} strokeWidth={1} strokeWeights={{ bottom: 1 }}>
+      <Logo />
+      <Frame flex="row" gap={26} items="center">
+        <Text size={14} weight={500} color={C.soft}>Позиции</Text>
+        <Text size={14} weight={500} color={C.soft}>Счёт</Text>
+        <Text size={14} weight={500} color={C.soft}>Реквизиты</Text>
+        <Frame w={1} h={20} bg={C.line} />
+        <Frame name="Учебный прототип" bg={C.moss} rounded={999} px={12} py={6}>
+          <Text size={12} weight={500} color={C.mossInk}>Учебный прототип</Text>
+        </Frame>
+        <Frame name="Кнопка демо-режима" flex="row" gap={6} items="center" rounded={999} px={12} py={6} stroke={C.lineStrong} strokeWidth={1} bg={C.surface}>
+          <Icon name="lucide:flask-conical" size={14} color={C.soft} />
+          <Text size={12} weight={500} color={C.soft}>Демо-режим</Text>
+          <Icon name="lucide:chevron-down" size={13} color={C.muted} />
+        </Frame>
+      </Frame>
+    </Frame>
+  );
+}
+
+function MobileHeader() {
+  return (
+    <Frame name="Шапка · мобильная" w="fill" h={64} px={16} flex="row" items="center" justify="between" stroke={C.line} strokeWidth={1} strokeWeights={{ bottom: 1 }}>
+      <Logo compact />
+      <Frame name="Кнопка демо-режима" flex="row" gap={5} items="center" rounded={999} px={10} py={6} stroke={C.lineStrong} strokeWidth={1} bg={C.surface}>
+        <Icon name="lucide:flask-conical" size={13} color={C.soft} />
+        <Text size={12} weight={500} color={C.soft}>Демо</Text>
+      </Frame>
+    </Frame>
+  );
+}
+
+function Footer() {
+  return (
+    <Frame name="Подвал" w="fill" px={120} py={26} flex="row" justify="between" items="center" stroke={C.line} strokeWidth={1} strokeWeights={{ top: 1 }}>
+      <Text size={13} color={C.muted}>Гектор · Кабинет покупателя</Text>
+      <Text size={12} color={C.faint}>Учебный прототип. Реквизиты и документы вымышленные.</Text>
+      <Text font="JetBrains Mono" size={12} color={C.faint}>github.com/MichaelPNZ</Text>
+    </Frame>
+  );
+}
+
+function FooterMobile() {
+  return (
+    <Frame name="Подвал · мобильный" w="fill" px={16} py={22} flex="col" gap={6} stroke={C.line} strokeWidth={1} strokeWeights={{ top: 1 }}>
+      <Text size={13} color={C.muted}>Гектор · Кабинет покупателя</Text>
+      <Text size={12} color={C.faint}>Учебный прототип. Реквизиты и документы вымышленные.</Text>
+    </Frame>
+  );
+}
+
+function FilterChip({ label, active }) {
+  return (
+    <Frame name={'Фильтр · ' + label} rounded={999} px={14} py={7} bg={active ? C.forest : C.surface} stroke={active ? C.forest : C.line} strokeWidth={1}>
+      <Text size={13} weight={active ? 600 : 500} color={active ? C.onDark : C.soft}>{label}</Text>
+    </Frame>
+  );
+}
+
+function StatusChip({ kind }) {
+  // kind: progress | ready | paid | muted | warning
+  const map = {
+    progress: { bg: '#EEE8D8', ink: '#5A4A1D', dot: '#C58A14', label: 'Идёт подбор' },
+    ready: { bg: C.moss, ink: C.mossInk, dot: C.mossInk, label: 'Готово к оплате' },
+    paid: { bg: C.moss, ink: C.mossInk, dot: C.mossInk, label: 'Оплачено' },
+    muted: { bg: '#ECEAE2', ink: C.muted, dot: C.faint, label: 'Черновик' },
+    warning: { bg: C.amberBg, ink: C.amberInk, dot: '#C58A14', label: 'Нужно внимание' },
+  };
+  const s = map[kind] || map.muted;
+  return (
+    <Frame flex="row" gap={7} items="center" bg={s.bg} rounded={999} px={12} py={6}>
+      <Ellipse w={6} h={6} bg={s.dot} />
+      <Text size={12} weight={600} color={s.ink}>{s.label}</Text>
+    </Frame>
+  );
+}
+
+function StepDot({ n, state }) {
+  if (state === 'done') {
+    return (
+      <Frame w={24} h={24} rounded={12} bg="#2C5B49" flex="row" items="center" justify="center">
+        <Icon name="lucide:check" size={14} color={C.lime} />
+      </Frame>
+    );
+  }
+  if (state === 'now') {
+    return (
+      <Frame w={24} h={24} rounded={12} bg={C.lime} flex="row" items="center" justify="center">
+        <Text size={12} weight={700} color={C.forest}>{n}</Text>
+      </Frame>
+    );
+  }
+  return (
+    <Frame w={24} h={24} rounded={12} bg="#173E32" stroke="#3E6555" strokeWidth={1} flex="row" items="center" justify="center">
+      <Text size={12} weight={500} color={C.onDarkMute}>{n}</Text>
+    </Frame>
+  );
+}
+
+function Stepper({ steps }) {
+  return (
+    <Frame name="Этапы обработки" w="fill" flex="row" items="center">
+      {steps.map((s, i) => (
+        <Frame flex="row" items="center" gap={9} grow={i < steps.length - 1 ? 1 : 0}>
+          <StepDot n={i + 1} state={s.state} />
+          <Text size={13} weight={s.state === 'now' ? 600 : 500} color={s.state === 'todo' ? '#8FA99C' : s.state === 'now' ? C.onDark : C.onDarkSoft} textDecoration={s.state === 'now' ? 'none' : 'none'}>{s.label}</Text>
+          {i < steps.length - 1 && (
+            <Frame flex="row" grow={1} items="center" px={12} h={24}>
+              <Rectangle w="fill" h={1} bg={s.state === 'done' ? '#4B7864' : '#2E5144'} />
+            </Frame>
+          )}
+        </Frame>
+      ))}
+    </Frame>
+  );
+}
+
+function Hero({ title, body, next, num, denom, pct, steps }) {
+  return (
+    <Frame name="Статус заявки" w="fill" bg={C.forest} rounded={28} p={32} flex="col" gap={26}>
+      <Frame flex="row" gap={24} items="start" w="fill">
+        <Frame flex="col" gap={12} grow={1}>
+          <Frame flex="row" gap={8} items="center">
+            <Ellipse w={7} h={7} bg={C.lime} />
+            <Text font="JetBrains Mono" size={11} letterSpacing={1.3} color={C.onDarkMute}>СТАТУС ЗАЯВКИ</Text>
+          </Frame>
+          <Text size={42} weight={600} color={C.onDark} letterSpacing={-1} lineHeight="110%">{title}</Text>
+          <Text size={18} lineHeight="145%" color="#D6E0D9" w={700}>{body}</Text>
+          <Frame flex="row" gap={8} items="start">
+            <Icon name="lucide:arrow-right" size={16} color={C.lime} />
+            <Text size={14} lineHeight="140%" color={C.lime} w={620}>{next}</Text>
+          </Frame>
+        </Frame>
+        <Frame name="Прогресс подбора" w={164} h={164}>
+          <Ellipse x={0} y={0} w={164} h={164} innerRadius={0.86} startAngle={0} endAngle={360} bg="#2A5446" />
+          <Ellipse x={0} y={0} w={164} h={164} innerRadius={0.86} startAngle={-90} endAngle={-90 + 360 * pct} bg={C.lime} />
+          <Frame x={0} y={0} w={164} h={164} flex="col" items="center" justify="center" gap={2}>
+            <Text font="JetBrains Mono" size={26} weight={500} color={C.onDark}>{num} / {denom}</Text>
+            <Text size={12} color={C.onDarkMute}>подобрано</Text>
+          </Frame>
+        </Frame>
+      </Frame>
+      <Frame w="fill" h={1} bg="#2B5042" />
+      <Stepper steps={steps} />
+    </Frame>
+  );
+}
+
+function ItemRow({ it, mobile }) {
+  const pending = it.status === 'pending';
+  if (mobile) {
+    return (
+      <Frame name={'Позиция ' + it.id} w="fill" bg={pending ? '#FCF4E1' : C.surface} rounded={18} stroke={pending ? C.amberLine : C.line} strokeWidth={1} p={18} flex="col" gap={12}>
+        <Frame flex="row" gap={10} items="center" justify="between">
+          <Frame flex="row" gap={8} items="center">
+            <Text font="JetBrains Mono" size={12} color={pending ? C.amberInk : C.faint}>{String(it.id).padStart(2, '0')}</Text>
+            {pending ? <PendingChip /> : <MatchedChip />}
+          </Frame>
+          <Text font="JetBrains Mono" size={12} color={C.muted}>{it.quantity} {it.unit}</Text>
+        </Frame>
+        <Frame flex="col" gap={4} w="fill">
+          <Text font="JetBrains Mono" size={10} letterSpacing={1} color={C.muted}>ВАША ПОЗИЦИЯ</Text>
+          <Text size={16} weight={500} lineHeight="135%" w="fill">{it.clientName}</Text>
+        </Frame>
+        {pending ? (
+          <Text size={13} lineHeight="140%" color={C.amberInk} w="fill">Подбираем товар у поставщика. Позиция не включена в итог — сумма появится, когда подберём аналог.</Text>
+        ) : (
+          <Frame flex="col" gap={6}>
+            <Frame flex="row" gap={7} items="start" w="fill">
+              <Icon name="lucide:corner-down-right" size={14} color={C.mossInk} />
+              <Text size={14} lineHeight="135%" color={C.soft} w="fill" grow={1}>{it.supplierName}</Text>
+            </Frame>
+            <Frame flex="row" gap={8} items="center" wrap>
+              <Text font="JetBrains Mono" size={10} color={C.muted} letterSpacing={0.4}>{it.supplierSku}</Text>
+              <Text size={12} color={C.faint}>·</Text>
+              <Text size={12} color={C.muted}>отгрузка: {it.eta}</Text>
+            </Frame>
+            <Frame flex="row" gap={8} items="center" justify="between" pt={8} stroke={C.line} strokeWidth={1} strokeWeights={{ top: 1 }}>
+              <Text font="JetBrains Mono" size={13} color={C.muted}>{money(it.unitPriceKopecks)} × {it.quantity}</Text>
+              <Text font="JetBrains Mono" size={18} weight={600} color={C.ink}>{money(it.lineTotalKopecks)}</Text>
+            </Frame>
+          </Frame>
+        )}
+      </Frame>
+    );
+  }
+  return (
+    <Frame name={'Позиция ' + it.id} w="fill" bg={pending ? '#FCF4E1' : C.surface} rounded={18} stroke={pending ? C.amberLine : C.line} strokeWidth={1} p={22} flex="row" gap={16} items="start">
+      <Text font="JetBrains Mono" size={12} color={pending ? C.amberInk : C.faint} w={20}>{String(it.id).padStart(2, '0')}</Text>
+      <Frame flex="col" gap={10} grow={1}>
+        <Frame flex="row" gap={10} items="center">
+          <Text font="JetBrains Mono" size={10} letterSpacing={1} color={C.muted}>ВАША ПОЗИЦИЯ</Text>
+          {pending ? <PendingChip /> : <MatchedChip />}
+        </Frame>
+        <Text size={17} weight={500} lineHeight="135%" w={500}>{it.clientName}</Text>
+        {pending ? (
+          <Text size={14} lineHeight="140%" color={C.amberInk} w={470}>Подбираем товар у поставщика. Позиция не включена в итог — сумма появится, когда подберём аналог.</Text>
+        ) : (
+          <Frame flex="col" gap={4}>
+            <Frame flex="row" gap={8} items="start" w="fill">
+              <Frame w={22} h={22} rounded={7} bg={C.moss} flex="row" items="center" justify="center">
+                <Icon name="lucide:corner-down-right" size={13} color={C.mossInk} />
+              </Frame>
+              <Text size={15} lineHeight="135%" color={C.soft} w="fill" grow={1}>{it.supplierName}</Text>
+            </Frame>
+            <Frame flex="row" gap={8} items="center" pl={30}>
+              <Text font="JetBrains Mono" size={11} color={C.muted} letterSpacing={0.3}>{it.supplierSku}</Text>
+              <Ellipse w={3} h={3} bg={C.lineStrong} />
+              <Text size={12} color={C.muted}>отгрузка: {it.eta}</Text>
+            </Frame>
+          </Frame>
+        )}
+      </Frame>
+      <Frame flex="col" gap={3} items="end" w={170}>
+        {pending ? (
+          <>
+            <Text font="JetBrains Mono" size={20} weight={500} color={C.amberInk}>—</Text>
+            <Text size={12} color={C.amberInk}>сумма не определена</Text>
+            <Text size={12} color={C.amberInk}>{it.quantity} {it.unit}</Text>
+          </>
+        ) : (
+          <>
+            <Text font="JetBrains Mono" size={20} weight={600} color={C.ink}>{money(it.lineTotalKopecks)}</Text>
+            <Text font="JetBrains Mono" size={12} color={C.muted}>{money(it.unitPriceKopecks)} × {it.quantity} {it.unit}</Text>
+          </>
+        )}
+      </Frame>
+    </Frame>
+  );
+}
+
+function MatchedChip() {
+  return (
+    <Frame flex="row" gap={4} items="center" bg={C.moss} rounded={999} px={8} py={3}>
+      <Icon name="lucide:check" size={11} color={C.mossInk} />
+      <Text size={11} weight={600} color={C.mossInk}>Подобрано</Text>
+    </Frame>
+  );
+}
+
+function PendingChip() {
+  return (
+    <Frame flex="row" gap={4} items="center" bg={C.amberBg} rounded={999} px={8} py={3}>
+      <Ellipse w={6} h={6} bg="#C58A14" />
+      <Text size={11} weight={600} color={C.amberInk}>Ожидает подбора</Text>
+    </Frame>
+  );
+}
+
+function History({ events, nextText }) {
+  return (
+    <Frame name="Ход обработки" w="fill" bg={C.surface} rounded={22} stroke={C.line} strokeWidth={1} p={26} flex="col" gap={14}>
+      <Frame flex="row" justify="between" items="center">
+        <Text size={20} weight={600} letterSpacing={-0.3}>Ход обработки</Text>
+        <Text font="JetBrains Mono" size={11} color={C.faint} letterSpacing={0.8}>{events.length} СОБЫТИЯ</Text>
+      </Frame>
+      <Frame flex="col" gap={0}>
+        {events.map((e, i) => (
+          <Frame flex="row" gap={14} items="start">
+            <Frame w={14} flex="col" items="center">
+              {e.current ? (
+                <Ellipse w={10} h={10} bg={C.forest} />
+              ) : (
+                <Ellipse w={10} h={10} bg={C.surface} stroke={C.lineStrong} strokeWidth={2} />
+              )}
+              {i < events.length - 1 && <Rectangle w={1} h={36} bg={C.line} />}
+            </Frame>
+            <Frame flex="col" gap={1} pb={14}>
+              <Text size={14} weight={e.current ? 600 : 500} color={C.ink}>{e.title}</Text>
+              <Text font="JetBrains Mono" size={11} color={C.faint}>{e.date}</Text>
+            </Frame>
+          </Frame>
+        ))}
+      </Frame>
+      <Frame w="fill" bg={C.paper} rounded={12} p={14} flex="row" gap={10} items="start">
+        <Text font="JetBrains Mono" size={10} letterSpacing={1} color={C.muted} pt={2}>ДАЛЕЕ</Text>
+        <Text size={13} lineHeight="140%" color={C.soft} w="fill">{nextText}</Text>
+      </Frame>
+    </Frame>
+  );
+}

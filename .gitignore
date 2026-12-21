@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.playwright/
+playwright-report/
+test-results/
+data/cabinet.db
+data/cabinet.db-*
+design/src/build/
+.DS_Store
+*.log
+.env
+.env.*
